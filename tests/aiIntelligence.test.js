@@ -5,6 +5,7 @@ import { MongoMemoryServer } from 'mongodb-memory-server';
 import mongoose from 'mongoose';
 import request from 'supertest';
 import { createApp } from '../src/app.js';
+import { env } from '../src/config/env.js';
 import { DEFAULT_ROLE_PERMISSIONS } from '../src/constants/rbac.js';
 import {
   Activity,
@@ -35,10 +36,10 @@ let prevOpenAiKey;
 
 describe('Advanced AI-Powered Intelligent CRM Platform', () => {
   before(async () => {
-    prevGeminiKey = process.env.GEMINI_API_KEY;
-    prevOpenAiKey = process.env.OPENAI_API_KEY;
-    process.env.GEMINI_API_KEY = '';
-    process.env.OPENAI_API_KEY = '';
+    prevGeminiKey = env.ai.geminiApiKey;
+    prevOpenAiKey = env.ai.openaiApiKey;
+    env.ai.geminiApiKey = '';
+    env.ai.openaiApiKey = '';
 
     mongod = await MongoMemoryServer.create();
     await mongoose.connect(mongod.getUri());
@@ -185,10 +186,8 @@ describe('Advanced AI-Powered Intelligent CRM Platform', () => {
   });
 
   after(async () => {
-    if (prevGeminiKey === undefined) delete process.env.GEMINI_API_KEY;
-    else process.env.GEMINI_API_KEY = prevGeminiKey;
-    if (prevOpenAiKey === undefined) delete process.env.OPENAI_API_KEY;
-    else process.env.OPENAI_API_KEY = prevOpenAiKey;
+    env.ai.geminiApiKey = prevGeminiKey;
+    env.ai.openaiApiKey = prevOpenAiKey;
     await mongoose.disconnect();
     if (mongod) await mongod.stop();
   });

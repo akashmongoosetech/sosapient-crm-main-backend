@@ -1228,7 +1228,7 @@ export async function processBillingAndRenewalReminders({ limit = 25 } = {}) {
 }
 
 export function startBillingWorker(intervalMs = 300_000) {
-  if (process.env.NODE_ENV === 'test' || billingWorkerInterval) return;
+  if (env.isTest || billingWorkerInterval) return;
   billingWorkerInterval = setInterval(() => {
     if (mongoose.connection.readyState !== 1) return;
     processBillingAndRenewalReminders({ limit: 25 }).catch((err) => {

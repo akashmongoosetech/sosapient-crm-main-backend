@@ -22,7 +22,7 @@ function extractHandshakeToken(socket) {
 function getAllowedSocketOrigins() {
   const list = [...(env.corsOrigins || [])];
   if (env.company?.frontendUrl) list.push(env.company.frontendUrl);
-  if (process.env.SITE_URL) list.push(process.env.SITE_URL.trim().replace(/\/+$/, ''));
+  if (env.siteUrl) list.push(env.siteUrl);
   return new Set(list.filter(Boolean));
 }
 

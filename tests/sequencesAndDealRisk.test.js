@@ -4,6 +4,7 @@ import mongoose from 'mongoose';
 import { MongoMemoryServer } from 'mongodb-memory-server';
 import request from 'supertest';
 import { createApp } from '../src/app.js';
+import { env } from '../src/config/env.js';
 import { DEFAULT_ROLE_PERMISSIONS } from '../src/constants/rbac.js';
 import {
   Activity,
@@ -359,21 +360,17 @@ describe('Multi-Step Email Follow-Up Sequences & AI Deal Risk Telemetry', () => 
       .set('Authorization', `Bearer ${tokens.execB}`);
     assert.equal(forbiddenScan.status, 403);
 
-    // Without GEMINI_API_KEY configured, live AI scan propagates honest 503 error
-    const prevKey = process.env.GEMINI_API_KEY;
-    process.env.GEMINI_API_KEY = '';
+    // Without GEMINI_API_KEY configured, live AI scan gracefully falls back to deterministic mode (200)
+    const prevKey = env.ai.geminiApiKey;
+    env.ai.geminiApiKey = '';
     try {
       const noKeyRes = await request(app)
         .post(`/api/v1/deals/${deal._id}/ai-risk`)
         .set('Authorization', `Bearer ${tokens.execA}`);
-      assert.equal(noKeyRes.status, 503);
-      assert.match(noKeyRes.body.error, /GEMINI_API_KEY/i);
+      assert.equal(noKeyRes.status, 200);
+      assert.equal(noKeyRes.body.data.ai_risk_assessment.mode, 'deterministic_fallback');
     } finally {
-      if (prevKey !== undefined) {
-        process.env.GEMINI_API_KEY = prevKey;
-      } else {
-        delete process.env.GEMINI_API_KEY;
-      }
+      env.ai.geminiApiKey = prevKey;
     }
   });
 });

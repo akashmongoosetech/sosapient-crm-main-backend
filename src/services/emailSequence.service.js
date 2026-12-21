@@ -1,4 +1,5 @@
 import mongoose from 'mongoose';
+import { env } from '../config/env.js';
 import { deliverOutboundEmail } from '../config/mailer.js';
 import { Activity, EmailLog, Lead, User } from '../models/index.js';
 import { EmailSequence } from '../models/EmailSequence.js';
@@ -531,7 +532,7 @@ export async function processDueSequenceSteps({ limit = 25 } = {}) {
 }
 
 export function startEmailSequenceWorker(intervalMs = 60_000) {
-  if (process.env.NODE_ENV === 'test' || sequenceWorkerInterval) return;
+  if (env.isTest || sequenceWorkerInterval) return;
   sequenceWorkerInterval = setInterval(() => {
     if (mongoose.connection.readyState !== 1) return;
     processDueSequenceSteps({ limit: 25 }).catch((err) => {

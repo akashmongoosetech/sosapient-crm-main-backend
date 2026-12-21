@@ -20,7 +20,7 @@ export const apiV1Router = Router();
 apiV1Router.get('/health', (_req, res) => {
   return sendSuccess(res, {
     status: 'ok',
-    service: 'vantage-crm-backend',
+    service: 'Sosapient-crm-backend',
     database: getDatabaseHealth(),
     timestamp: new Date().toISOString(),
   });

@@ -56,9 +56,6 @@ const DEAL_RISK_RESPONSE_SCHEMA = {
 };
 
 function getGeminiApiKey() {
-  if (Object.prototype.hasOwnProperty.call(process.env, 'GEMINI_API_KEY')) {
-    return String(process.env.GEMINI_API_KEY || '').trim();
-  }
   return env.ai.geminiApiKey || '';
 }
 
@@ -560,7 +557,28 @@ export async function assessSingleDealRiskWithAi(dealId, user) {
       status: error?.code === 'AI_TIMEOUT' ? 'timeout' : 'error',
       errorMessage: error?.message || 'Deal risk assessment failed',
     });
-    throw error;
+    // Fall back to deterministic risk assessment when AI provider is unavailable
+    const deterministicAssessment = {
+      risk_level: 'Medium',
+      risk_score: 50,
+      is_stalled: Boolean(telemetry?.days_since_touch > 14),
+      headline: 'Risk assessment unavailable (AI provider degraded)',
+      bottlenecks: ['AI risk assessment provider temporarily unavailable'],
+      recommended_action: 'Review deal manually based on stage history and activity telemetry.',
+      days_in_stage: telemetry?.days_in_stage ?? 0,
+      days_since_touch: telemetry?.days_since_touch ?? 0,
+      overdue_activities: telemetry?.overdue_activities ?? 0,
+      mode: 'deterministic_fallback',
+      model: 'nl-parser-v1',
+      assessed_at: new Date(),
+    };
+    deal.ai_risk_assessment = deterministicAssessment;
+    await deal.save();
+    return {
+      dealId: String(deal._id),
+      ai_risk_assessment: deal.ai_risk_assessment,
+      telemetry_signals: telemetry,
+    };
   }
 }
 

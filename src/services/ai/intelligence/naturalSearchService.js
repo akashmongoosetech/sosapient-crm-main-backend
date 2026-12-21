@@ -314,7 +314,12 @@ export async function executeNaturalLeadSearch({ user, query, limit = 25 }) {
         status: error?.code === 'AI_TIMEOUT' ? 'timeout' : 'error',
         errorMessage: error?.message || 'Natural search failed',
       });
-      throw error;
+      // Fall back to deterministic search when AI provider is unavailable or times out
+      rawFilters = parseNaturalQueryDeterministically(cleanQuery);
+      interpretation = 'AI provider unavailable; used deterministic fallback.';
+      mode = 'deterministic_fallback';
+      provider = 'deterministic';
+      model = 'nl-parser-v1';
     }
   } else {
     rawFilters = parseNaturalQueryDeterministically(cleanQuery);

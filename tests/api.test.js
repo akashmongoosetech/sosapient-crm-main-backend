@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
-import { describe, it } from 'node:test';
+import { after, before, describe, it } from 'node:test';
+import mongoose from 'mongoose';
+import { MongoMemoryServer } from 'mongodb-memory-server';
 import request from 'supertest';
 import { createApp } from '../src/app.js';
 import { DEFAULT_SCORING_RULES } from '../src/constants/scoring.js';
@@ -19,14 +21,27 @@ import { sanitizeNoSqlPayload } from '../src/utils/sanitize.js';
 
 const app = createApp();
 
-describe('Vantage CRM Standalone Express + MongoDB Backend', () => {
+describe('Sosapient CRM Standalone Express + MongoDB Backend', () => {
+  // Several endpoints (e.g. forgot-password) legitimately query MongoDB;
+  // run against an in-memory instance so the suite stays hermetic.
+  let mongoServer;
+  before(async () => {
+    mongoServer = await MongoMemoryServer.create();
+    await mongoose.connect(mongoServer.getUri());
+    await models.User.syncIndexes();
+  });
+  after(async () => {
+    await mongoose.disconnect();
+    await mongoServer.stop();
+  });
+
   describe('HTTP App, Health Check & Security Middleware', () => {
     it('GET /api/v1/health returns 200 OK with structured envelope and Helmet headers', async () => {
       const res = await request(app).get('/api/v1/health');
       assert.equal(res.status, 200);
       assert.equal(res.body.success, true);
       assert.equal(res.body.data.status, 'ok');
-      assert.equal(res.body.data.service, 'vantage-crm-backend');
+      assert.equal(res.body.data.service, 'Sosapient-crm-backend');
       assert.equal(res.headers['x-content-type-options'], 'nosniff');
     });
 

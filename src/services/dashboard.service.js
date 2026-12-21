@@ -1840,8 +1840,8 @@ export async function buildTvOverviewData() {
   const convertedLeads = leads.filter((l) => l.lead_status === 'Converted').length;
 
   return {
-    title: settings.tv_display_title || 'Vantage Live Sales Floor Overview',
-    companyName: settings.company_name || 'Vantage Technologies Inc.',
+    title: settings.tv_display_title || 'Sosapient Live Sales Floor Overview',
+    companyName: settings.company_name || 'Sosapient Technologies Inc.',
     refreshSeconds: Number(settings.tv_refresh_seconds) || 30,
     updatedAt: new Date().toISOString(),
     periodLabel: companyTarget?.period_label || `FY ${now.getFullYear()}`,

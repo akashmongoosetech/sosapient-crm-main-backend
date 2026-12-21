@@ -1,20 +1,63 @@
 import crypto from 'crypto';
+import fs from 'fs';
+import path from 'path';
+import { fileURLToPath } from 'url';
 import dotenv from 'dotenv';
 
 dotenv.config();
 
 const isProduction = process.env.NODE_ENV === 'production';
+const isTest = process.env.NODE_ENV === 'test';
+
+// Development-only JWT secrets: generated once with strong randomness and
+// persisted to a gitignored local file so local restarts keep sessions valid
+// without any predictable hardcoded secret in source code.
+const DEV_SECRETS_PATH = path.join(
+  path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..'),
+  '.dev-secrets.json'
+);
+
+function loadOrCreateDevSecret(envKey) {
+  try {
+    const existing = JSON.parse(fs.readFileSync(DEV_SECRETS_PATH, 'utf8'));
+    if (typeof existing?.[envKey] === 'string' && existing[envKey].length >= 16) {
+      return existing[envKey];
+    }
+  } catch {
+    // No readable dev-secrets file yet — create one below.
+  }
+  const generated = crypto.randomBytes(32).toString('hex');
+  try {
+    let store = {};
+    try {
+      store = JSON.parse(fs.readFileSync(DEV_SECRETS_PATH, 'utf8')) || {};
+    } catch {
+      store = {};
+    }
+    store[envKey] = generated;
+    fs.writeFileSync(DEV_SECRETS_PATH, JSON.stringify(store, null, 2), { mode: 0o600 });
+    console.warn(
+      `[Sosapient CRM] ${envKey} not set; generated a strong local development secret and persisted it to .dev-secrets.json (gitignored). Set ${envKey} in .env for explicit control.`
+    );
+  } catch {
+    console.warn(
+      `[Sosapient CRM] ${envKey} not set and dev-secret persistence failed; using an ephemeral per-process development secret.`
+    );
+  }
+  return generated;
+}
 
 function resolveSecret(envKey) {
   const value = process.env[envKey]?.trim();
   if (value && value.length >= 16) return value;
   if (isProduction) {
-    console.warn(
-      `[Vantage CRM] ${envKey} is not configured; using ephemeral in-memory signing key. Set ${envKey} in Secrets for persistent sessions.`
+    // Fail fast: silently using an ephemeral signing key in production would
+    // invalidate every session on each restart and mask misconfiguration.
+    throw new Error(
+      `[Sosapient CRM] Missing required configuration: ${envKey} must be set to a stable secret (>=16 chars) in the production environment. Refusing to start with an ephemeral JWT signing secret.`
     );
   }
-  // Ephemeral cryptographically random per-process key — never hardcoded in source
-  return crypto.randomBytes(32).toString('hex');
+  return loadOrCreateDevSecret(envKey);
 }
 
 const rawOrigins = [
@@ -27,11 +70,16 @@ const rawOrigins = [
 export const env = {
   nodeEnv: process.env.NODE_ENV || 'development',
   isProduction,
+  isTest,
   port: Number(process.env.PORT) || 5000,
   explicitMongodbUri: process.env.MONGODB_URI?.trim() || '',
-  mongodbUri: process.env.MONGODB_URI?.trim() || 'mongodb://127.0.0.1:27017/vantage_crm',
-  jwtAccessSecret: resolveSecret('JWT_ACCESS_SECRET', 'vantage-dev-access'),
-  jwtRefreshSecret: resolveSecret('JWT_REFRESH_SECRET', 'vantage-dev-refresh'),
+  mongodbUri: process.env.MONGODB_URI?.trim() || 'mongodb://127.0.0.1:27017/Sosapient_crm',
+  siteUrl: process.env.SITE_URL?.trim().replace(/\/+$/, '') || '',
+  indexNowKey: process.env.INDEXNOW_KEY?.trim() || '',
+  disableEmbeddedMongo: process.env.DISABLE_EMBEDDED_MONGO === 'true',
+  jwtAccessSecret: resolveSecret('JWT_ACCESS_SECRET'),
+  jwtRefreshSecret: resolveSecret('JWT_REFRESH_SECRET'),
+  passwordResetExpiresMs: (Number(process.env.PASSWORD_RESET_EXPIRES_MINUTES) || 60) * 60 * 1000,
   jwtAccessExpiresIn: process.env.JWT_ACCESS_EXPIRES_IN || '30m',
   jwtRefreshExpiresIn: process.env.JWT_REFRESH_EXPIRES_IN || '7d',
   refreshCookieMaxAgeMs: 7 * 24 * 60 * 60 * 1000,
@@ -51,7 +99,7 @@ export const env = {
     supportEmail:
       process.env.COMPANY_SUPPORT_EMAIL?.trim() ||
       process.env.EMAIL_FROM_ADDRESS?.trim() ||
-      'support@sosapient.in',
+      'sales@sosapient.in',
     phone: process.env.COMPANY_PHONE?.trim() || '',
     frontendUrl: (
       process.env.FRONTEND_URL?.trim() ||
@@ -86,4 +134,12 @@ export const env = {
     rateLimitMaxRequests: Number(process.env.AI_RATE_LIMIT_MAX_REQUESTS) || 60,
   },
 };
+
+// Startup validation: in production, refuse to run against an implicit
+// localhost database default — MONGODB_URI must be configured explicitly.
+if (isProduction && !env.explicitMongodbUri) {
+  throw new Error(
+    '[Sosapient CRM] Missing required configuration: MONGODB_URI must be set in the production environment. Refusing to start.'
+  );
+}
 

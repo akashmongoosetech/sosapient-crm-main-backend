@@ -363,7 +363,20 @@ export async function generateSalesAnalyticsInsights({ user, range = 'all' }) {
       status: error?.code === 'AI_TIMEOUT' ? 'timeout' : 'error',
       errorMessage: error?.message || 'Analytics insights failed',
     });
-    throw error;
+    // Fall back to deterministic narrative when AI provider is unavailable (e.g., 503 high demand)
+    const fallback = buildDeterministicNarrative();
+    return {
+      mode: 'deterministic_fallback',
+      provider: 'deterministic',
+      model: 'nl-parser-v1',
+      generatedAt: new Date().toISOString(),
+      verifiedMetrics,
+      executiveSummary: fallback.executiveSummary,
+      keyHighlights: fallback.keyHighlights,
+      bottlenecksAndRisks: fallback.bottlenecksAndRisks,
+      coachingRecommendations: fallback.coachingRecommendations,
+      priorityActions: fallback.priorityActions,
+    };
   }
 }
 

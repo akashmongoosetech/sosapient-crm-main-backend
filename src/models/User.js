@@ -14,6 +14,10 @@ const userSchema = new mongoose.Schema(
     status: { type: String, enum: ['active', 'inactive', 'pending'], default: 'pending' },
     must_change_password: { type: Boolean, default: false },
     password_changed_at: { type: Date, default: null },
+    // Password-reset token: only the SHA-256 hash is ever stored. Cleared on
+    // successful use, which makes every token single-use.
+    password_reset_token_hash: { type: String, default: '', select: false },
+    password_reset_expires_at: { type: Date, default: null, select: false },
     welcome_email_status: {
       type: String,
       enum: ['not_sent', 'sent', 'pending_smtp', 'failed'],

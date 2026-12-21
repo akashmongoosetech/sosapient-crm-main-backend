@@ -3,6 +3,8 @@
  * Keeps INDEXNOW_KEY strictly in server environment variables (never exposed in client bundle).
  */
 
+import { env } from '../config/env.js';
+
 const PUBLIC_INDEXABLE_PATHS = [
   '/',
   '/features',
@@ -23,7 +25,7 @@ const PUBLIC_INDEXABLE_PATHS = [
 ];
 
 export function getIndexNowKey() {
-  const key = (process.env.INDEXNOW_KEY || '').trim();
+  const key = String(env.indexNowKey || '').trim();
   // IndexNow keys must be 8-128 hex/alphanumeric/dash characters
   if (!/^[a-zA-Z0-9-]{8,128}$/.test(key)) {
     return '';

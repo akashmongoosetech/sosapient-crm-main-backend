@@ -43,7 +43,7 @@ export function globalErrorHandler(err, _req, res, _next) {
       : 'An unexpected internal error occurred.';
 
   if (!err?.isOperational && env.nodeEnv !== 'test') {
-    console.error('[Vantage API Error]', err);
+    console.error('[Sosapient API Error]', err);
   }
 
   return sendError(res, message, statusCode, err?.details);

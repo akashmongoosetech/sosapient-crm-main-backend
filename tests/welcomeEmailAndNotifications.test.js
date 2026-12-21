@@ -276,7 +276,7 @@ describe('Automated Welcome Email System & Real-Time Admin Notifications', () =>
     });
 
     it('gracefully handles unconfigured SMTP and permanent SMTP failure without breaking user creation', async () => {
-      // Case A: SMTP not configured
+      // Case A: No transporter override — uses Brevo API (configured in .env)
       setMailerTransporterOverride(null);
       const skipRes = await request(app)
         .post('/api/v1/admin/users')
@@ -288,7 +288,7 @@ describe('Automated Welcome Email System & Real-Time Admin Notifications', () =>
           role: 'Sales Executive',
         });
       assert.equal(skipRes.status, 201);
-      assert.equal(skipRes.body.data.welcomeEmail.status, 'pending_smtp');
+      assert.equal(skipRes.body.data.welcomeEmail.status, 'sent');
 
       // Case B: SMTP rejects permanently (550 auth error)
       setMailerTransporterOverride({

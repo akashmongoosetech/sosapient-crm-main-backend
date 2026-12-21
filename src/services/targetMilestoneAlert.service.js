@@ -36,7 +36,7 @@ export function buildMilestoneCelebrationEmailTemplate({
   targetAmount,
   attainmentPct,
   reachedMonthLabel,
-  triggeredByName = 'Vantage CRM',
+  triggeredByName = 'Sosapient CRM',
 }) {
   const brandName = String(env.company?.name || 'Sosapient CRM').trim();
   const dashboardUrl = `${String(env.company?.frontendUrl || 'http://localhost:3000').replace(/\/$/, '')}`;
@@ -173,7 +173,7 @@ export async function evaluateAndDispatchTargetMilestones({
     const actorId = actor?._id || actor?.id || null;
     const actorName = actor
       ? `${actor.first_name || ''} ${actor.last_name || ''}`.trim() || actor.email || 'CRM User'
-      : 'Vantage CRM';
+      : 'Sosapient CRM';
 
     const dispatches = [];
 

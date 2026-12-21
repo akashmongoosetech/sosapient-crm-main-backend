@@ -270,16 +270,10 @@ export const resendWelcomeEmail = asyncHandler(async (req, res) => {
 
   let freshTempPassword = generateTemporaryPassword();
   try {
-    user.password_hash = await hashPassword(freshTempPassword);
-    user.must_change_password = true;
-    await user.save();
-
-    await RefreshToken.updateMany(
-      { user_id: user._id, revoked_at: null },
-      { $set: { revoked_at: new Date() } }
-    );
-    disconnectUserSockets(user._id);
-
+    // Deliver FIRST, rotate only on proven delivery. Previously the password
+    // was overwritten before dispatch: if the email failed (or Brevo was not
+    // configured), the only hash in the DB belonged to a password nobody had
+    // ever seen, silently locking the user out ("Invalid email or password").
     const welcomeEmail = await dispatchWelcomeEmailForUser({
       user,
       temporaryPassword: freshTempPassword,
@@ -287,6 +281,24 @@ export const resendWelcomeEmail = asyncHandler(async (req, res) => {
       isResend: true,
       forceResend: true,
     });
+
+    let passwordRotated = false;
+    if (welcomeEmail.sent) {
+      user.password_hash = await hashPassword(freshTempPassword);
+      user.must_change_password = true;
+      await user.save();
+      passwordRotated = true;
+
+      await RefreshToken.updateMany(
+        { user_id: user._id, revoked_at: null },
+        { $set: { revoked_at: new Date() } }
+      );
+      disconnectUserSockets(user._id);
+    } else {
+      console.warn(
+        `[Admin] welcome resend email not delivered; existing password left unchanged userId=${user._id} mode=${welcomeEmail.mode}`
+      );
+    }
 
     await writeAuditLog({
       userId: req.user._id,
@@ -299,6 +311,7 @@ export const resendWelcomeEmail = asyncHandler(async (req, res) => {
         email: user.email,
         welcome_email_status: welcomeEmail.status,
         mode: welcomeEmail.mode,
+        password_rotated: passwordRotated,
       },
       ipAddress: req.ip || '',
     });

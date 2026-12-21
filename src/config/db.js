@@ -26,12 +26,12 @@ async function startEmbeddedMongo() {
     const { MongoMemoryServer } = await import('mongodb-memory-server');
     memoryServer = await MongoMemoryServer.create({
       instance: {
-        dbName: 'vantage_crm',
+        dbName: 'Sosapient_crm',
       },
     });
   }
 
-  const embeddedUri = memoryServer.getUri('vantage_crm');
+  const embeddedUri = memoryServer.getUri('Sosapient_crm');
   connectionMode = 'embedded-mongodb';
 
   await mongoose.connect(embeddedUri, {
@@ -40,7 +40,7 @@ async function startEmbeddedMongo() {
   });
 
   console.log(
-    '[Vantage CRM MongoDB] Connected to embedded MongoDB engine (set MONGODB_URI to connect MongoDB Atlas or an external MongoDB cluster).'
+    '[Sosapient CRM MongoDB] Connected to embedded MongoDB engine (set MONGODB_URI to connect MongoDB Atlas or an external MongoDB cluster).'
   );
   return mongoose.connection;
 }
@@ -56,7 +56,7 @@ export async function connectDatabase(uriOverride) {
 
   connectPromise = (async () => {
     const explicitUri = (uriOverride || env.explicitMongodbUri || '').trim();
-    const allowEmbeddedFallback = process.env.DISABLE_EMBEDDED_MONGO !== 'true';
+    const allowEmbeddedFallback = !env.disableEmbeddedMongo;
 
     // 1. Try explicit MONGODB_URI first (e.g. MongoDB Atlas or user-supplied MongoDB)
     if (explicitUri) {
@@ -67,7 +67,7 @@ export async function connectDatabase(uriOverride) {
           autoIndex: !env.isProduction,
           serverSelectionTimeoutMS: local ? 1200 : 6000,
         });
-        console.log(`[Vantage CRM MongoDB] Connected to ${connectionMode} MongoDB.`);
+        console.log(`[Sosapient CRM MongoDB] Connected to ${connectionMode} MongoDB.`);
         return mongoose.connection;
       } catch (err) {
         await resetMongooseState();
@@ -75,7 +75,7 @@ export async function connectDatabase(uriOverride) {
           throw err;
         }
         console.warn(
-          `[Vantage CRM MongoDB] Could not reach configured MONGODB_URI (${err?.message || err}). Falling back to embedded MongoDB engine.`
+          `[Sosapient CRM MongoDB] Could not reach configured MONGODB_URI (${err?.message || err}). Falling back to embedded MongoDB engine.`
         );
         return startEmbeddedMongo();
       }
@@ -88,7 +88,7 @@ export async function connectDatabase(uriOverride) {
         autoIndex: !env.isProduction,
         serverSelectionTimeoutMS: 800,
       });
-      console.log('[Vantage CRM MongoDB] Connected to local MongoDB (127.0.0.1:27017).');
+      console.log('[Sosapient CRM MongoDB] Connected to local MongoDB (127.0.0.1:27017).');
       return mongoose.connection;
     } catch (localErr) {
       await resetMongooseState();

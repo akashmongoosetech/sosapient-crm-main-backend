@@ -44,7 +44,7 @@ export function buildWelcomeEmailTemplate({
     'https://sosapient.in'
   );
   const supportEmail = String(
-    company.supportEmail || env.company.supportEmail || 'support@sosapient.in'
+    company.supportEmail || env.company.supportEmail || 'sales@sosapient.in'
   ).trim();
   const supportPhone = String(company.phone || env.company.phone || '').trim();
   const resolvedLoginUrl = resolveSafeHttpUrl(

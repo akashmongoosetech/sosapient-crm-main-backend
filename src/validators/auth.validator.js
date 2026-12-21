@@ -21,6 +21,21 @@ export const forgotPasswordSchema = z.object({
   website: z.string().trim().max(200).optional().default(''),
 });
 
+export const validateResetTokenSchema = z.object({
+  token: z.string().trim().min(16, 'Reset token is required.'),
+});
+
+export const resetPasswordSchema = z
+  .object({
+    token: z.string().trim().min(16, 'Reset token is required.'),
+    newPassword: z.string().min(8, 'New password must be at least 8 characters.').max(100),
+    confirmPassword: z.string().min(8, 'Please confirm your new password.').max(100),
+  })
+  .refine((data) => data.newPassword === data.confirmPassword, {
+    message: 'Passwords do not match.',
+    path: ['confirmPassword'],
+  });
+
 export const changePasswordSchema = z
   .object({
     currentPassword: z.string().min(1, 'Current password is required.'),

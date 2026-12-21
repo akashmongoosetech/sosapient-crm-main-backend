@@ -1,4 +1,4 @@
-# Vantage CRM — Standalone Backend (Node.js + Express + MongoDB)
+# Sosapient CRM — Standalone Backend (Node.js + Express + MongoDB)
 
 Production-ready, strictly decoupled REST API backend built in **JavaScript (ES Modules)** with **Express.js** and **MongoDB (Mongoose)**. Designed directly around the audited React + TypeScript frontend (`../frontend-analysis.md`).
 
@@ -27,11 +27,11 @@ The API listens on `http://localhost:5000/api/v1` (health check: `GET http://loc
 
 | Role | Email | Password |
 | --- | --- | --- |
-| **Admin** | `admin@vantagecrm.internal` | `Admin@123` |
-| **Manager** | `manager@vantagecrm.internal` | `Manager@123` |
-| **Sales Executive** | `alex.chen@vantagecrm.internal` | `Sales@123` |
-| **Sales Executive** | `priya.patel@vantagecrm.internal` | `Sales@123` |
-| **HR** | `hr@vantagecrm.internal` | `Hr@123456` |
+| **Admin** | `admin@Sosapientcrm.internal` | `Admin@123` |
+| **Manager** | `manager@Sosapientcrm.internal` | `Manager@123` |
+| **Sales Executive** | `alex.chen@Sosapientcrm.internal` | `Sales@123` |
+| **Sales Executive** | `priya.patel@Sosapientcrm.internal` | `Sales@123` |
+| **HR** | `hr@Sosapientcrm.internal` | `Hr@123456` |
 
 ## Folder Structure
 

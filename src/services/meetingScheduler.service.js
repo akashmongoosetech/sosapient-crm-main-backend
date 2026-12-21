@@ -794,7 +794,7 @@ export async function processDueMeetingReminders({ limit = 25, nowOverride = nul
 }
 
 export function startMeetingReminderWorker(intervalMs = 60_000) {
-  if (process.env.NODE_ENV === 'test' || meetingReminderWorkerInterval) return;
+  if (env.isTest || meetingReminderWorkerInterval) return;
   meetingReminderWorkerInterval = setInterval(() => {
     if (mongoose.connection.readyState !== 1) return;
     processDueMeetingReminders({ limit: 25 }).catch((err) => {

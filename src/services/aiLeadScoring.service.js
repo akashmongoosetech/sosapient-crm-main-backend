@@ -210,7 +210,7 @@ function normalizeConfidence(val) {
 }
 
 async function callGeminiLeadScoring(payload, model) {
-  const apiKey = process.env.GEMINI_API_KEY?.trim() || env.ai.geminiApiKey || '';
+  const apiKey = env.ai.geminiApiKey || '';
   if (!apiKey) {
     const err = new Error(
       'GEMINI_API_KEY is not configured on the server. Add GEMINI_API_KEY in Settings > Secrets to run AI conversion predictions.'
@@ -297,7 +297,7 @@ async function callGeminiLeadScoring(payload, model) {
 }
 
 async function callOpenAiLeadScoring(payload, model) {
-  const apiKey = process.env.OPENAI_API_KEY?.trim() || env.ai.openaiApiKey || '';
+  const apiKey = env.ai.openaiApiKey || '';
   if (!apiKey) {
     const err = new Error('OPENAI_API_KEY is not configured on the server.');
     err.code = 'AI_KEY_MISSING';

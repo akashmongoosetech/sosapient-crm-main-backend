@@ -159,7 +159,7 @@ describe('Sales Analytics CSV Export API', () => {
     assert.match(res.headers['content-type'], /text\/csv/i);
     assert.match(
       res.headers['content-disposition'],
-      /vantage_analytics_report_company_all\.csv/
+      /Sosapient_analytics_report_company_all\.csv/
     );
     assert.equal(res.headers['cache-control'], 'no-store');
     assert.match(res.text, /"Report Scope","Company-Wide"/);
@@ -176,7 +176,7 @@ describe('Sales Analytics CSV Export API', () => {
     assert.equal(res.status, 200);
     assert.match(
       res.headers['content-disposition'],
-      /vantage_analytics_report_personal_1y\.csv/
+      /Sosapient_analytics_report_personal_1y\.csv/
     );
     assert.match(res.text, /"Report Scope","Personal"/);
     assert.match(res.text, /"Total Closed Won Revenue \(INR\)","220000"/);

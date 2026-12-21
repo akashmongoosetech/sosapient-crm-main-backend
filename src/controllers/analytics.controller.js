@@ -130,7 +130,7 @@ export const exportAnalyticsCsv = asyncHandler(async (req, res) => {
   res.setHeader('Content-Type', 'text/csv; charset=utf-8');
   res.setHeader(
     'Content-Disposition',
-    `attachment; filename="vantage_analytics_report_${safeScope}_${safeRange}.csv"`
+    `attachment; filename="Sosapient_analytics_report_${safeScope}_${safeRange}.csv"`
   );
   res.setHeader('Cache-Control', 'no-store');
   return res.send(csvBody);

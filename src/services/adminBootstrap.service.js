@@ -58,6 +58,7 @@ export async function bootstrapInitialAdmin() {
     department: 'Executive',
     designation: 'System Administrator',
     avatar_color: avatarColor,
+    must_change_password: false,
   });
 
   console.log(

@@ -2,9 +2,6 @@ import { GoogleGenAI, ThinkingLevel } from '@google/genai';
 import { env } from '../../../config/env.js';
 
 function getGeminiApiKey() {
-  if (Object.prototype.hasOwnProperty.call(process.env, 'GEMINI_API_KEY')) {
-    return String(process.env.GEMINI_API_KEY || '').trim();
-  }
   return env.ai.geminiApiKey || '';
 }
 
@@ -65,48 +62,93 @@ export async function planToolCallsWithGemini({
   systemInstruction,
   contents,
   functionDeclarations = [],
-  model = env.ai.model || 'gemini-4-hydrogen',
+  model = env.ai.model || 'gemini-3.8-flash',
   timeoutMs = env.ai.requestTimeoutMs,
 }) {
-  const ai = createGeminiClient();
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  // Exponential-backoff retry: max 3 attempts, initial 1s backoff ×2 per retry.
+  // Transient 503s from Google are accepted and resolved with retry.
+  const MAX_ATTEMPTS = 3;
+  const INITIAL_BACKOFF_MS = 1000;
 
-  try {
-    const config = {
-      systemInstruction,
-      maxOutputTokens: 700,
-    };
+  let lastError;
 
-    if (isHydrogenFamily(model)) {
-      config.thinkingConfig = { thinkingLevel: ThinkingLevel.LOW };
+  for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt++) {
+    const ai = createGeminiClient();
+    const controller = new AbortController();
+    const timeoutTimer = setTimeout(() => controller.abort(), timeoutMs);
+
+    try {
+      const config = {
+        systemInstruction,
+        maxOutputTokens: 700,
+      };
+
+      if (isHydrogenFamily(model)) {
+        config.thinkingConfig = { thinkingLevel: ThinkingLevel.LOW };
+      }
+
+      if (functionDeclarations.length > 0) {
+        // Registry declarations are provider-neutral and also carry an
+        // OpenAI-style `jsonSchema` field. The Gemini API rejects unknown
+        // fields in function declarations ("Unknown name jsonSchema"), so map
+        // explicitly to the SDK shape: prefer the Type-enum `parameters`, and
+        // fall back to `parametersJsonSchema` for declarations that only
+        // provide a raw JSON schema.
+        config.tools = [
+          {
+            functionDeclarations: functionDeclarations.map((fn) => ({
+              name: fn.name,
+              description: fn.description || '',
+              ...(fn.parameters
+                ? { parameters: fn.parameters }
+                : fn.jsonSchema
+                  ? { parametersJsonSchema: fn.jsonSchema }
+                  : {}),
+            })),
+          },
+        ];
+      }
+
+      const response = await ai.models.generateContent({
+        model,
+        contents,
+        config,
+        signal: controller.signal,
+      });
+
+      const usageMeta = response?.usageMetadata || {};
+      return {
+        functionCalls: Array.isArray(response?.functionCalls) ? response.functionCalls : [],
+        text: response?.text || '',
+        usage: {
+          promptTokens: Number(usageMeta.promptTokenCount) || 0,
+          completionTokens: Number(usageMeta.candidatesTokenCount) || 0,
+          totalTokens: Number(usageMeta.totalTokenCount) || 0,
+        },
+      };
+    } catch (error) {
+      lastError = error;
+      // Clear the timeout so the next attempt starts fresh
+      clearTimeout(timeoutTimer);
+
+      // If the error was caused by an aborted timeout, treat as timeout — don't retry
+      if (error?.code === 'AI_TIMEOUT') {
+        throw error;
+      }
+
+      // If this was not the last attempt, wait before retrying
+      if (attempt < MAX_ATTEMPTS - 1) {
+        const backoffMs = INITIAL_BACKOFF_MS * 2 ** attempt;
+        // Wait before retrying
+        await new Promise((resolve) => setTimeout(resolve, backoffMs));
+      }
+    } finally {
+      clearTimeout(timeoutTimer);
     }
-
-    if (functionDeclarations.length > 0) {
-      config.tools = [{ functionDeclarations }];
-    }
-
-    const response = await ai.models.generateContent({
-      model,
-      contents,
-      config,
-    });
-
-    const usageMeta = response?.usageMetadata || {};
-    return {
-      functionCalls: Array.isArray(response?.functionCalls) ? response.functionCalls : [],
-      text: response?.text || '',
-      usage: {
-        promptTokens: Number(usageMeta.promptTokenCount) || 0,
-        completionTokens: Number(usageMeta.candidatesTokenCount) || 0,
-        totalTokens: Number(usageMeta.totalTokenCount) || 0,
-      },
-    };
-  } catch (error) {
-    throw normalizeGeminiError(error);
-  } finally {
-    clearTimeout(timer);
   }
+
+  // All attempts exhausted — throw the last error (will be a 503 capacity error)
+  throw lastError;
 }
 
 export async function streamTextWithGemini({

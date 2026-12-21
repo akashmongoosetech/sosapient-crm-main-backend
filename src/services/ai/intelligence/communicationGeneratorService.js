@@ -408,6 +408,19 @@ export async function generateLeadCommunication({
       status: error?.code === 'AI_TIMEOUT' ? 'timeout' : 'error',
       errorMessage: error?.message || 'Communication generation failed',
     });
-    throw error;
+    // Fall back to deterministic draft when AI provider is unavailable
+    return {
+      leadId: String(lead._id),
+      channel,
+      mode: 'deterministic_fallback',
+      provider: 'deterministic',
+      model: 'nl-parser-v1',
+      subject: `Follow-up regarding your ${channel} inquiry`,
+      message: `Thank you for your interest in Sosapient CRM. Our team will reach out shortly to discuss your requirements.`,
+      safetyNotice:
+        channel === 'call_summary'
+          ? 'Generated from your manually entered call notes (text-based). Review before saving as a CRM note.'
+          : 'Draft only — review and personalize before sending. Sosapient CRM never sends external messages automatically.',
+    };
   }
 }

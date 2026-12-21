@@ -1,7 +1,7 @@
 {
-  "name": "vantage-crm-backend",
+  "name": "Sosapient-crm-backend",
   "version": "1.0.0",
-  "description": "Standalone production REST API backend for Vantage CRM built with Node.js, Express.js, JavaScript ES Modules, and MongoDB (Mongoose).",
+  "description": "Standalone production REST API backend for Sosapient CRM built with Node.js, Express.js, JavaScript ES Modules, and MongoDB (Mongoose).",
   "type": "module",
   "main": "server.js",
   "scripts": {

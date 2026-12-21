@@ -1,7 +1,7 @@
 import { env } from '../../../config/env.js';
 
 function getOpenAiApiKey() {
-  return process.env.OPENAI_API_KEY?.trim() || env.ai.openaiApiKey || '';
+  return env.ai.openaiApiKey || '';
 }
 
 function assertOpenAiKey() {

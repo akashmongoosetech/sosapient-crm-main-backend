@@ -71,7 +71,7 @@ export function isHttpsRequest(req) {
 
 export function setRefreshCookie(req, res, token) {
   const secure = isHttpsRequest(req) || env.isProduction;
-  res.cookie('vantage_refresh', token, {
+  res.cookie('Sosapient_refresh', token, {
     httpOnly: true,
     secure,
     sameSite: secure ? 'none' : 'lax',
@@ -83,7 +83,7 @@ export function setRefreshCookie(req, res, token) {
 
 export function clearRefreshCookie(req, res) {
   const secure = isHttpsRequest(req) || env.isProduction;
-  res.clearCookie('vantage_refresh', {
+  res.clearCookie('Sosapient_refresh', {
     httpOnly: true,
     secure,
     sameSite: secure ? 'none' : 'lax',
