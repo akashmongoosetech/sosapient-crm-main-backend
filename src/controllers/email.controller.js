@@ -233,17 +233,31 @@ export const sendOrLogEmail = asyncHandler(async (req, res) => {
     }
   }
 
-  const status = d.status || (d.direction === 'Inbound' ? 'Replied' : 'Sent');
   const recipientEmail = (d.recipient_email || lead.email).toLowerCase();
 
   let delivery = { delivered: false, mode: 'logged_only' };
+  let status = d.status || (d.direction === 'Inbound' ? 'Replied' : 'Sent');
+
   if (d.direction === 'Outbound') {
+    // Convert plain text to simple HTML for Brevo API (which requires htmlContent)
+    const htmlBody = resolvedBody.split('\n').map(line => line || '<br>').join('<br>');
+
     delivery = await deliverOutboundEmail({
       to: recipientEmail,
       replyTo: user.email,
       subject: resolvedSubject,
       text: resolvedBody,
+      html: htmlBody,
     });
+
+    // Update status based on actual delivery result
+    if (delivery.delivered) {
+      status = 'Sent';
+    } else if (delivery.mode === 'logged_only') {
+      status = 'Logged';
+    } else {
+      status = 'Failed';
+    }
   }
 
   const emailLog = await EmailLog.create({
@@ -260,6 +274,8 @@ export const sendOrLogEmail = asyncHandler(async (req, res) => {
     status,
     sent_by: user._id,
     sent_at: new Date(),
+    message_id: delivery.messageId || '',
+    error_message: delivery.error || '',
   });
 
   // Keep unified activity timeline in sync

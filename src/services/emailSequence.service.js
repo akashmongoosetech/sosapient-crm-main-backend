@@ -301,14 +301,26 @@ export async function executeDueStepForEnrollment(
     const resolvedBody = interpolateSequenceText(step.body_template, mergeVars);
     const recipientEmail = String(lead.email).trim().toLowerCase();
 
+    // Convert plain text to simple HTML for Brevo API (which requires htmlContent)
+    const htmlBody = resolvedBody.split('\n').map(line => line || '<br>').join('<br>');
+
     const delivery = await deliverOutboundEmail({
       to: recipientEmail,
       replyTo: senderUser?.email || undefined,
       subject: resolvedSubject,
       text: resolvedBody,
+      html: htmlBody,
     });
 
-    const emailStatus = delivery.delivered ? 'Sent' : 'Logged';
+    // Determine email status based on actual delivery result
+    let emailStatus;
+    if (delivery.delivered) {
+      emailStatus = 'Sent';
+    } else if (delivery.mode === 'logged_only') {
+      emailStatus = 'Logged';
+    } else {
+      emailStatus = 'Failed';
+    }
     const now = new Date();
     const sentById = senderUser?._id || lead.assigned_to || enrollment.enrolled_by || null;
 
@@ -324,6 +336,8 @@ export async function executeDueStepForEnrollment(
       template_name: `[Sequence] ${sequence.name} · Step ${step.step_order}`,
       direction: 'Outbound',
       status: emailStatus,
+      message_id: delivery.messageId || '',
+      error_message: delivery.error || '',
       sent_by: sentById,
       sent_at: now,
     });
