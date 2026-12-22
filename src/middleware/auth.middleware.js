@@ -76,6 +76,7 @@ export async function requireAuth(req, _res, next) {
       department: user.department || '',
       designation: user.designation || '',
       avatar_color: user.avatar_color || '#635BDB',
+      avatar_url: user.avatar_url || '',
       permissions,
     };
 

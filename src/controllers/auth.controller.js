@@ -50,6 +50,7 @@ function serializeSafeUser(userDoc, permissions) {
     department: userDoc.department || '',
     designation: userDoc.designation || '',
     avatar_color: userDoc.avatar_color || '#635BDB',
+    avatar_url: userDoc.avatar_url || '',
     permissions,
   };
 }

@@ -31,6 +31,7 @@ const userSchema = new mongoose.Schema(
     department: { type: String, default: 'Sales', trim: true, maxlength: 80 },
     designation: { type: String, default: 'Sales Executive', trim: true, maxlength: 100 },
     avatar_color: { type: String, default: '#635BDB' },
+    avatar_url: { type: String, default: '', trim: true, maxlength: 1000 },
     last_login_at: { type: Date, default: null },
   },
   baseSchemaOptions

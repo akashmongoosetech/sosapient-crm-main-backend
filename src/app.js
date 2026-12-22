@@ -3,6 +3,7 @@ import cors from 'cors';
 import express from 'express';
 import helmet from 'helmet';
 import morgan from 'morgan';
+import path from 'path';
 import { env } from './config/env.js';
 import { globalErrorHandler, notFoundHandler } from './middleware/error.middleware.js';
 import { apiRateLimiter } from './middleware/rateLimit.middleware.js';
@@ -84,6 +85,9 @@ export function createApp(options = {}) {
   app.use(express.json({ limit: '2mb' }));
   app.use(express.urlencoded({ extended: true, limit: '2mb' }));
   app.use(cookieParser());
+
+  // Serve uploaded profile pictures persistently (avatars survive restarts).
+  app.use('/api/v1/uploads', express.static(path.resolve('uploads')));
 
   // Strip MongoDB operator injection payloads ($ / . / __proto__)
   app.use(noSqlSanitizeMiddleware);

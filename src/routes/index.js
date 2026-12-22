@@ -11,6 +11,7 @@ import { dealRouter } from './deal.routes.js';
 import { emailRouter } from './email.routes.js';
 import { leadRouter } from './lead.routes.js';
 import { meetingRouter } from './meeting.routes.js';
+import { profileRouter } from './profile.routes.js';
 import { publicRouter } from './public.routes.js';
 import { quoteRouter } from './quote.routes.js';
 import { workspaceRouter } from './workspace.routes.js';
@@ -28,6 +29,7 @@ apiV1Router.get('/health', (_req, res) => {
 
 apiV1Router.use('/public', publicRouter);
 apiV1Router.use('/auth', authRouter);
+apiV1Router.use('/profile', profileRouter);
 apiV1Router.use('/leads', leadRouter);
 apiV1Router.use('/deals', dealRouter);
 apiV1Router.use('/customers', customerRouter);
