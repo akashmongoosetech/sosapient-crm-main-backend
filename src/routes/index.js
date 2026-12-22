@@ -3,6 +3,7 @@ import { getDatabaseHealth } from '../config/db.js';
 import { sendSuccess } from '../utils/apiResponse.js';
 import { adminRouter } from './admin.routes.js';
 import { aiRouter } from './ai.routes.js';
+import { emailGeneratorRouter } from './emailGenerator.routes.js';
 import { analyticsRouter } from './analytics.routes.js';
 import { authRouter } from './auth.routes.js';
 import { billingRouter } from './billing.routes.js';
@@ -40,5 +41,6 @@ apiV1Router.use('/billing', billingRouter);
 apiV1Router.use('/dashboard', analyticsRouter);
 apiV1Router.use('/admin', adminRouter);
 apiV1Router.use('/ai', aiRouter);
+apiV1Router.use('/email-generator', emailGeneratorRouter);
 apiV1Router.use('/', workspaceRouter);
 

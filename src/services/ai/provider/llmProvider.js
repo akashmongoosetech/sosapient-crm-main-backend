@@ -27,6 +27,7 @@ export const DEFAULT_AI_MODULES = {
   analyticsInsights: true,
   dailyBrief: true,
   automations: true,
+  emailGenerator: true,
 };
 
 export const DEFAULT_AI_CONFIG = {

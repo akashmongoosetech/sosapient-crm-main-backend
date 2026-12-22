@@ -30,3 +30,4 @@ export { ClientMeeting } from './ClientMeeting.js';
 export { DealQuote } from './DealQuote.js';
 export { Invoice } from './Invoice.js';
 export { ContractRenewal } from './ContractRenewal.js';
+export { EmailGenerationHistory } from './EmailGenerationHistory.js';
