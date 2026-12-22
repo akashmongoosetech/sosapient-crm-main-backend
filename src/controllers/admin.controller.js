@@ -75,6 +75,98 @@ const ALLOWED_SETTINGS_KEYS = [
   'duplicate_lead_check',
 ];
 
+// Full settings schema with defaults, groups, types, validation
+const SETTINGS_DEFINITIONS = [
+  // Company Identity
+  { key: 'company_name', group: 'company', label: 'Company Name', type: 'string', description: 'Your organization name displayed across the CRM and in emails.', default_value: 'Sosapient CRM', validation: { required: true, max: 80 }, sort_order: 1 },
+  { key: 'company_logo_url', group: 'company', label: 'Company Logo URL', type: 'string', description: 'URL to your company logo (used in emails, PDF exports, login page).', default_value: '', validation: { pattern: '^https?://' }, sort_order: 2 },
+  { key: 'company_website', group: 'company', label: 'Company Website', type: 'string', description: 'Corporate website URL.', default_value: '', validation: { pattern: '^https?://' }, sort_order: 3 },
+  { key: 'company_address', group: 'company', label: 'Company Address', type: 'string', description: 'Physical address for invoices and legal documents.', default_value: '', sort_order: 4 },
+  { key: 'company_phone', group: 'company', label: 'Company Phone', type: 'string', description: 'Main contact phone number.', default_value: '', sort_order: 5 },
+  { key: 'company_email', group: 'company', label: 'Company Email', type: 'string', description: 'Primary contact email address.', default_value: '', validation: { pattern: '^[^@]+@[^@]+\\.[^@]+$' }, sort_order: 6 },
+
+  // Localization
+  { key: 'default_currency', group: 'localization', label: 'Default Currency', type: 'select', description: 'Base currency for deals, invoices, and reporting.', default_value: 'INR', options: ['INR', 'USD', 'EUR', 'GBP', 'AED', 'SGD'], sort_order: 1 },
+  { key: 'timezone', group: 'localization', label: 'Default Timezone', type: 'select', description: 'Timezone for all date/time displays and scheduling.', default_value: 'Asia/Kolkata', options: ['Asia/Kolkata', 'UTC', 'America/New_York', 'America/Los_Angeles', 'Europe/London', 'Europe/Paris', 'Asia/Dubai', 'Asia/Singapore'], sort_order: 2 },
+  { key: 'date_format', group: 'localization', label: 'Date Format', type: 'select', description: 'Default date display format.', default_value: 'DD/MM/YYYY', options: ['DD/MM/YYYY', 'MM/DD/YYYY', 'YYYY-MM-DD', 'DD MMM YYYY'], sort_order: 3 },
+  { key: 'time_format', group: 'localization', label: 'Time Format', type: 'select', description: 'Default time display format.', default_value: '24h', options: ['12h', '24h'], sort_order: 4 },
+  { key: 'number_format', group: 'localization', label: 'Number Format', type: 'select', description: 'Number and currency formatting style.', default_value: 'en-IN', options: ['en-IN', 'en-US', 'en-GB', 'de-DE', 'fr-FR'], sort_order: 5 },
+  { key: 'language', group: 'localization', label: 'Default Language', type: 'select', description: 'Default UI language (more languages coming soon).', default_value: 'en', options: ['en', 'hi'], sort_order: 6 },
+  { key: 'fiscal_year_start', group: 'localization', label: 'Fiscal Year Start', type: 'string', description: 'Month and day when fiscal year starts (MM-DD format).', default_value: '04-01', validation: { pattern: '^(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$' }, sort_order: 7 },
+
+  // Lead Defaults
+  { key: 'default_lead_source', group: 'leads', label: 'Default Lead Source', type: 'select', description: 'Default source for manually created leads.', default_value: 'Manual', options: ['Manual', 'Website', 'Referral', 'LinkedIn', 'Conference', 'Partner', 'Cold Outreach', 'Email', 'Phone'], sort_order: 1 },
+  { key: 'default_lead_status', group: 'leads', label: 'Default Lead Status', type: 'select', description: 'Initial status for new leads.', default_value: 'New', options: ['New', 'Contacted', 'Qualified'], sort_order: 2 },
+  { key: 'default_lead_priority', group: 'leads', label: 'Default Lead Priority', type: 'select', description: 'Initial priority for new leads.', default_value: 'Medium', options: ['Low', 'Medium', 'High', 'Urgent'], sort_order: 3 },
+  { key: 'auto_assign_leads', group: 'leads', label: 'Auto-Assign New Leads', type: 'boolean', description: 'Automatically assign new leads to sales executives based on workload.', default_value: 'false', sort_order: 4 },
+  { key: 'lead_assignment_strategy', group: 'leads', label: 'Assignment Strategy', type: 'select', description: 'Algorithm for auto-assigning leads.', default_value: 'round_robin', options: ['round_robin', 'least_loaded', 'by_territory', 'by_expertise'], sort_order: 5 },
+  { key: 'duplicate_lead_check', group: 'leads', label: 'Duplicate Lead Detection', type: 'boolean', description: 'Block duplicate leads by email/phone and reuse customer records on conversion.', default_value: 'true', sort_order: 6 },
+  { key: 'lead_score_visible_to_all', group: 'leads', label: 'Show Lead Scores to All Roles', type: 'boolean', description: 'Allow Sales Executives to see lead scores (not just Admins/Managers).', default_value: 'false', sort_order: 7 },
+
+  // Email Settings
+  { key: 'email_tracking_enabled', group: 'email', label: 'Enable Email Open/Click Tracking', type: 'boolean', description: 'Track email opens and link clicks using invisible pixels.', default_value: 'true', sort_order: 1 },
+  { key: 'email_tracking_domain', group: 'email', label: 'Custom Tracking Domain', type: 'string', description: 'Your branded domain for tracking links (e.g., track.yourcompany.com).', default_value: '', validation: { pattern: '^[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$' }, sort_order: 2 },
+  { key: 'default_email_signature', group: 'email', label: 'Default Email Signature', type: 'string', description: 'HTML signature appended to all outbound emails.', default_value: '', sort_order: 3 },
+  { key: 'email_send_limit_daily', group: 'email', label: 'Daily Email Send Limit', type: 'number', description: 'Maximum outbound emails per user per day (0 = unlimited).', default_value: '200', validation: { min: 0, max: 5000 }, sort_order: 4 },
+  { key: 'email_sequence_enabled', group: 'email', label: 'Enable Email Sequences', type: 'boolean', description: 'Allow creation and enrollment of automated email sequences.', default_value: 'true', sort_order: 5 },
+  { key: 'email_unsubscribe_footer', group: 'email', label: 'Include Unsubscribe Footer', type: 'boolean', description: 'Automatically add unsubscribe link to marketing/sequence emails.', default_value: 'true', sort_order: 6 },
+  { key: 'email_reply_to_address', group: 'email', label: 'Default Reply-To Address', type: 'string', description: 'Email address for replies (defaults to sender).', default_value: '', validation: { pattern: '^[^@]+@[^@]+\\.[^@]+$' }, sort_order: 7 },
+
+  // Security Policies
+  { key: 'require_invite_for_signup', group: 'security', label: 'Require Admin Invitation for Signup', type: 'boolean', description: 'Prevent external/unverified staff from self-assigning privileged CRM roles.', default_value: 'true', sort_order: 1 },
+  { key: 'password_min_length', group: 'security', label: 'Minimum Password Length', type: 'number', description: 'Minimum characters for user passwords.', default_value: '8', validation: { min: 8, max: 32 }, sort_order: 2 },
+  { key: 'password_require_uppercase', group: 'security', label: 'Require Uppercase', type: 'boolean', description: 'Enforce at least one uppercase letter in passwords.', default_value: 'true', sort_order: 3 },
+  { key: 'password_require_lowercase', group: 'security', label: 'Require Lowercase', type: 'boolean', description: 'Enforce at least one lowercase letter in passwords.', default_value: 'true', sort_order: 4 },
+  { key: 'password_require_number', group: 'security', label: 'Require Number', type: 'boolean', description: 'Enforce at least one digit in passwords.', default_value: 'true', sort_order: 5 },
+  { key: 'password_require_symbol', group: 'security', label: 'Require Symbol', type: 'boolean', description: 'Enforce at least one special character in passwords.', default_value: 'true', sort_order: 6 },
+  { key: 'password_expiry_days', group: 'security', label: 'Password Expiry (days)', type: 'number', description: 'Force password change after this many days (0 = never expire).', default_value: '90', validation: { min: 0, max: 365 }, sort_order: 7 },
+  { key: 'session_timeout_minutes', group: 'security', label: 'Session Timeout (minutes)', type: 'number', description: 'Auto-logout after inactivity.', default_value: '480', validation: { min: 15, max: 1440 }, sort_order: 8 },
+  { key: 'max_failed_login_attempts', group: 'security', label: 'Max Failed Login Attempts', type: 'number', description: 'Lock account after this many failed attempts.', default_value: '5', validation: { min: 3, max: 20 }, sort_order: 9 },
+  { key: 'lockout_duration_minutes', group: 'security', label: 'Account Lockout Duration (minutes)', type: 'number', description: 'How long to lock account after max failed attempts.', default_value: '30', validation: { min: 5, max: 1440 }, sort_order: 10 },
+  { key: 'two_factor_enabled', group: 'security', label: 'Enable Two-Factor Authentication', type: 'boolean', description: 'Allow users to enable 2FA (TOTP authenticator apps).', default_value: 'false', sort_order: 11 },
+  { key: 'ip_whitelist', group: 'security', label: 'IP Whitelist (CIDR)', type: 'string', description: 'Comma-separated CIDR ranges allowed to access CRM (empty = all).', default_value: '', sort_order: 12 },
+
+  // Notifications
+  { key: 'email_notifications_enabled', group: 'notifications', label: 'Enable Email Notifications', type: 'boolean', description: 'Send email notifications for assignments, mentions, reminders.', default_value: 'true', sort_order: 1 },
+  { key: 'in_app_notifications_enabled', group: 'notifications', label: 'Enable In-App Notifications', type: 'boolean', description: 'Show notification bell and toast messages in CRM.', default_value: 'true', sort_order: 2 },
+  { key: 'notify_lead_assigned', group: 'notifications', label: 'Notify on Lead Assignment', type: 'boolean', description: 'Email + in-app when a lead is assigned to a user.', default_value: 'true', sort_order: 3 },
+  { key: 'notify_lead_reassigned', group: 'notifications', label: 'Notify on Lead Reassignment', type: 'boolean', description: 'Email + in-app when a lead is reassigned.', default_value: 'true', sort_order: 4 },
+  { key: 'notify_deal_stage_change', group: 'notifications', label: 'Notify on Deal Stage Change', type: 'boolean', description: 'Email + in-app when deal stage changes.', default_value: 'true', sort_order: 5 },
+  { key: 'notify_followup_due', group: 'notifications', label: 'Notify on Follow-Up Due', type: 'boolean', description: 'Reminder when follow-up is due/overdue.', default_value: 'true', sort_order: 6 },
+  { key: 'notify_mentions', group: 'notifications', label: 'Notify on @Mentions', type: 'boolean', description: 'Notify users when mentioned in notes/comments.', default_value: 'true', sort_order: 7 },
+  { key: 'daily_digest_enabled', group: 'notifications', label: 'Daily Digest Email', type: 'boolean', description: 'Send morning summary of tasks, overdue items, pipeline.', default_value: 'false', sort_order: 8 },
+  { key: 'daily_digest_time', group: 'notifications', label: 'Daily Digest Send Time', type: 'string', description: 'Time to send daily digest (HH:MM in server timezone).', default_value: '08:00', validation: { pattern: '^([01]\\d|2[0-3]):[0-5]\\d$' }, sort_order: 9 },
+
+  // TV Display
+  { key: 'tv_display_title', group: 'tv', label: 'Office TV Display Title', type: 'string', description: 'Title shown on the office TV dashboard.', default_value: 'Sales Command Center', sort_order: 1 },
+  { key: 'tv_refresh_seconds', group: 'tv', label: 'TV Auto-Refresh Interval (seconds)', type: 'number', description: 'How often the TV dashboard refreshes data.', default_value: '30', validation: { min: 10, max: 300 }, sort_order: 2 },
+  { key: 'tv_show_leaderboard', group: 'tv', label: 'Show Leaderboard on TV', type: 'boolean', description: 'Display top performers on TV dashboard.', default_value: 'true', sort_order: 3 },
+  { key: 'tv_show_pipeline', group: 'tv', label: 'Show Pipeline on TV', type: 'boolean', description: 'Display pipeline summary on TV dashboard.', default_value: 'true', sort_order: 4 },
+  { key: 'tv_show_activities', group: 'tv', label: 'Show Activities on TV', type: 'boolean', description: 'Display upcoming/overdue activities on TV.', default_value: 'true', sort_order: 5 },
+  { key: 'tv_theme', group: 'tv', label: 'TV Theme', type: 'select', description: 'Visual theme for TV dashboard.', default_value: 'dark', options: ['dark', 'light', 'auto'], sort_order: 6 },
+
+  // API & Webhooks
+  { key: 'api_rate_limit_per_minute', group: 'api', label: 'API Rate Limit (req/min)', type: 'number', description: 'Maximum API requests per minute per IP.', default_value: '120', validation: { min: 10, max: 1000 }, sort_order: 1 },
+  { key: 'webhook_retry_attempts', group: 'api', label: 'Webhook Retry Attempts', type: 'number', description: 'How many times to retry failed webhook deliveries.', default_value: '3', validation: { min: 0, max: 10 }, sort_order: 2 },
+  { key: 'webhook_timeout_seconds', group: 'api', label: 'Webhook Timeout (seconds)', type: 'number', description: 'Timeout for webhook HTTP requests.', default_value: '10', validation: { min: 5, max: 60 }, sort_order: 3 },
+  { key: 'webhook_signing_secret', group: 'api', label: 'Webhook Signing Secret', type: 'password', description: 'Secret for verifying webhook signatures (HMAC-SHA256).', default_value: '', sort_order: 4, read_only: true },
+  { key: 'cors_allowed_origins', group: 'api', label: 'Additional CORS Origins', type: 'string', description: 'Comma-separated additional origins for API access (besides main domain).', default_value: '', sort_order: 5 },
+
+  // Custom Fields
+  { key: 'custom_lead_fields', group: 'custom_fields', label: 'Custom Lead Fields', type: 'json', description: 'JSON array of custom field definitions for leads.', default_value: '[]', sort_order: 1 },
+  { key: 'custom_deal_fields', group: 'custom_fields', label: 'Custom Deal Fields', type: 'json', description: 'JSON array of custom field definitions for deals.', default_value: '[]', sort_order: 2 },
+  { key: 'custom_customer_fields', group: 'custom_fields', label: 'Custom Customer Fields', type: 'json', description: 'JSON array of custom field definitions for customers.', default_value: '[]', sort_order: 3 },
+  { key: 'custom_activity_fields', group: 'custom_fields', label: 'Custom Activity Fields', type: 'json', description: 'JSON array of custom field definitions for activities.', default_value: '[]', sort_order: 4 },
+
+  // Data Retention
+  { key: 'audit_log_retention_days', group: 'data_retention', label: 'Audit Log Retention (days)', type: 'number', description: 'How long to keep audit logs before archival.', default_value: '365', validation: { min: 30, max: 2555 }, sort_order: 1 },
+  { key: 'email_log_retention_days', group: 'data_retention', label: 'Email Log Retention (days)', type: 'number', description: 'How long to keep email logs.', default_value: '730', validation: { min: 30, max: 2555 }, sort_order: 2 },
+  { key: 'activity_retention_days', group: 'data_retention', label: 'Activity Retention (days)', type: 'number', description: 'How long to keep completed/cancelled activities.', default_value: '1095', validation: { min: 30, max: 2555 }, sort_order: 3 },
+  { key: 'deleted_record_retention_days', group: 'data_retention', label: 'Soft-Deleted Record Retention (days)', type: 'number', description: 'Days before permanently purging soft-deleted records.', default_value: '30', validation: { min: 1, max: 365 }, sort_order: 4 },
+  { key: 'auto_archive_won_deals_days', group: 'data_retention', label: 'Auto-Archive Won Deals (days)', type: 'number', description: 'Archive deals after this many days in Closed Won (0 = never).', default_value: '365', validation: { min: 0, max: 2555 }, sort_order: 5 },
+  { key: 'auto_archive_lost_deals_days', group: 'data_retention', label: 'Auto-Archive Lost Deals (days)', type: 'number', description: 'Archive deals after this many days in Closed Lost (0 = never).', default_value: '180', validation: { min: 0, max: 2555 }, sort_order: 6 },
+];
+
 // ======================== USER MANAGEMENT ========================
 
 export const listAdminUsers = asyncHandler(async (_req, res) => {
@@ -488,19 +580,259 @@ export const listAuditLogs = asyncHandler(async (req, res) => {
 // ======================== CRM SETTINGS ========================
 
 export const getCrmSettings = asyncHandler(async (_req, res) => {
-  const docs = await CrmSetting.find().sort({ key: 1 }).lean();
+  const docs = await CrmSetting.find().sort({ group: 1, sort_order: 1, key: 1 }).lean();
   const settings = {};
-  for (const d of docs) settings[d.key] = d.value;
-  return sendSuccess(res, { settings });
+  const metadata = {};
+  for (const d of docs) {
+    settings[d.key] = d.value;
+    metadata[d.key] = {
+      group: d.group,
+      type: d.type,
+      label: d.label,
+      description: d.description,
+      default_value: d.default_value,
+      validation: d.validation,
+      options: d.options,
+      sort_order: d.sort_order,
+      requires_restart: d.requires_restart,
+      read_only: d.read_only,
+    };
+  }
+  // Also include settings definitions for keys not yet in DB
+  for (const def of SETTINGS_DEFINITIONS) {
+    if (!(def.key in settings)) {
+      settings[def.key] = def.default_value;
+      metadata[def.key] = {
+        group: def.group,
+        type: def.type,
+        label: def.label,
+        description: def.description,
+        default_value: def.default_value,
+        validation: def.validation,
+        options: def.options,
+        sort_order: def.sort_order,
+        requires_restart: def.requires_restart,
+        read_only: def.read_only,
+      };
+    }
+  }
+  return sendSuccess(res, { settings, metadata });
 });
 
 export const updateCrmSettings = asyncHandler(async (req, res) => {
   const incoming = req.body?.settings || {};
-  for (const key of ALLOWED_SETTINGS_KEYS) {
-    if (incoming[key] !== undefined) {
+  const previousValues = {};
+  const updatedKeys = [];
+
+  // Get current values for audit log
+  const currentDocs = await CrmSetting.find({ key: { $in: Object.keys(incoming) } }).lean();
+  for (const d of currentDocs) {
+    previousValues[d.key] = d.value;
+  }
+
+  for (const [key, value] of Object.entries(incoming)) {
+    const def = SETTINGS_DEFINITIONS.find((d) => d.key === key);
+    if (!def) continue; // Skip unknown settings
+    if (def.read_only) continue; // Skip read-only settings
+
+    // Validate value based on type
+    let validatedValue = value;
+    if (def.type === 'boolean') {
+      validatedValue = value === true || value === 'true' || value === '1' ? 'true' : 'false';
+    } else if (def.type === 'number') {
+      const num = Number(value);
+      if (isNaN(num)) {
+        throw new AppError(`Invalid number value for ${key}`, 400);
+      }
+      if (def.validation?.min !== undefined && num < def.validation.min) {
+        throw new AppError(`${def.label} must be at least ${def.validation.min}`, 400);
+      }
+      if (def.validation?.max !== undefined && num > def.validation.max) {
+        throw new AppError(`${def.label} must be at most ${def.validation.max}`, 400);
+      }
+      validatedValue = String(num);
+    } else if (def.type === 'json') {
+      try {
+        JSON.parse(value);
+        validatedValue = value;
+      } catch {
+        throw new AppError(`${def.label} must be valid JSON`, 400);
+      }
+    } else if (def.type === 'select' || def.type === 'multiselect') {
+      if (def.options && !def.options.includes(value)) {
+        throw new AppError(`Invalid value for ${def.label}`, 400);
+      }
+      validatedValue = String(value).trim();
+    } else if (def.type === 'password') {
+      // For password fields, we store the value as-is (hashed elsewhere if needed)
+      validatedValue = String(value);
+    } else {
+      validatedValue = String(value).trim();
+      if (def.validation?.pattern) {
+        const regex = new RegExp(def.validation.pattern);
+        if (!regex.test(validatedValue)) {
+          throw new AppError(`${def.label} format is invalid`, 400);
+        }
+      }
+      if (def.validation?.max && validatedValue.length > def.validation.max) {
+        throw new AppError(`${def.label} exceeds maximum length of ${def.validation.max}`, 400);
+      }
+    }
+
+    await CrmSetting.findOneAndUpdate(
+      { key },
+      { $set: { key, value: validatedValue, updated_by: req.user._id } },
+      { upsert: true }
+    );
+    updatedKeys.push(key);
+  }
+
+  await writeAuditLog({
+    userId: req.user._id,
+    userName: `${req.user.first_name} ${req.user.last_name}`,
+    userRole: req.user.role,
+    action: 'UPDATE_SETTINGS',
+    module: 'CRM Settings',
+    previousValue: previousValues,
+    newValue: incoming,
+    ipAddress: req.ip || '',
+  });
+
+  // Return updated settings with metadata
+  const docs = await CrmSetting.find({ key: { $in: updatedKeys } }).lean();
+  const settings = {};
+  for (const d of docs) settings[d.key] = d.value;
+  return sendSuccess(res, { settings, updated: updatedKeys });
+});
+
+// ======================== SETTINGS IMPORT/EXPORT ========================
+
+export const exportCrmSettings = asyncHandler(async (_req, res) => {
+  const docs = await CrmSetting.find().sort({ group: 1, sort_order: 1, key: 1 }).lean();
+  const exportData = {
+    version: 1,
+    exported_at: new Date().toISOString(),
+    settings: docs.map((d) => ({
+      key: d.key,
+      value: d.value,
+      group: d.group,
+      type: d.type,
+      label: d.label,
+      description: d.description,
+      default_value: d.default_value,
+      validation: d.validation,
+      options: d.options,
+      sort_order: d.sort_order,
+      requires_restart: d.requires_restart,
+      read_only: d.read_only,
+    })),
+  };
+  res.setHeader('Content-Type', 'application/json');
+  res.setHeader('Content-Disposition', `attachment; filename="crm-settings-${new Date().toISOString().slice(0, 10)}.json"`);
+  return res.send(JSON.stringify(exportData, null, 2));
+});
+
+export const importCrmSettings = asyncHandler(async (req, res) => {
+  const importData = req.body;
+  if (!importData?.settings || !Array.isArray(importData.settings)) {
+    throw new AppError('Invalid import file format. Expected { settings: [...] }', 400);
+  }
+
+  const results = { imported: 0, skipped: 0, errors: [] };
+  for (const setting of importData.settings) {
+    if (!setting.key || !SETTINGS_DEFINITIONS.find((d) => d.key === setting.key)) {
+      results.skipped += 1;
+      results.errors.push(`Unknown setting key: ${setting.key}`);
+      continue;
+    }
+    if (setting.read_only) {
+      results.skipped += 1;
+      results.errors.push(`Read-only setting skipped: ${setting.key}`);
+      continue;
+    }
+
+    try {
+      let value = setting.value;
+      // Validate same as update
+      const def = SETTINGS_DEFINITIONS.find((d) => d.key === setting.key);
+      if (def.type === 'boolean') {
+        value = value === true || value === 'true' || value === '1' ? 'true' : 'false';
+      } else if (def.type === 'number') {
+        const num = Number(value);
+        if (isNaN(num)) throw new Error('Invalid number');
+        if (def.validation?.min !== undefined && num < def.validation.min) throw new Error('Below minimum');
+        if (def.validation?.max !== undefined && num > def.validation.max) throw new Error('Above maximum');
+        value = String(num);
+      } else if (def.type === 'json') {
+        JSON.parse(value); // Validate
+      } else if (def.type === 'select' || def.type === 'multiselect') {
+        if (def.options && !def.options.includes(value)) throw new Error('Invalid option');
+      }
+
+      await CrmSetting.findOneAndUpdate(
+        { key: setting.key },
+        {
+          $set: {
+            key: setting.key,
+            value,
+            group: setting.group,
+            type: setting.type,
+            label: setting.label,
+            description: setting.description,
+            default_value: setting.default_value,
+            validation: setting.validation,
+            options: setting.options,
+            sort_order: setting.sort_order,
+            requires_restart: setting.requires_restart,
+            read_only: setting.read_only,
+            updated_by: req.user._id,
+          },
+        },
+        { upsert: true }
+      );
+      results.imported += 1;
+    } catch (err) {
+      results.errors.push(`${setting.key}: ${err.message}`);
+    }
+  }
+
+  await writeAuditLog({
+    userId: req.user._id,
+    userName: `${req.user.first_name} ${req.user.last_name}`,
+    userRole: req.user.role,
+    action: 'IMPORT_SETTINGS',
+    module: 'CRM Settings',
+    newValue: { imported: results.imported, errors: results.errors.length },
+    ipAddress: req.ip || '',
+  });
+
+  return sendSuccess(res, results);
+});
+
+// ======================== SETTINGS RESET ========================
+
+export const resetCrmSettings = asyncHandler(async (req, res) => {
+  const { keys } = req.body; // Optional array of keys to reset, or all if not provided
+
+  let keysToReset;
+  if (keys && Array.isArray(keys)) {
+    keysToReset = keys.filter((k) => SETTINGS_DEFINITIONS.find((d) => d.key === k && !d.read_only));
+  } else {
+    keysToReset = SETTINGS_DEFINITIONS.filter((d) => !d.read_only).map((d) => d.key);
+  }
+
+  const previousValues = {};
+  const currentDocs = await CrmSetting.find({ key: { $in: keysToReset } }).lean();
+  for (const d of currentDocs) {
+    previousValues[d.key] = d.value;
+  }
+
+  for (const key of keysToReset) {
+    const def = SETTINGS_DEFINITIONS.find((d) => d.key === key);
+    if (def) {
       await CrmSetting.findOneAndUpdate(
         { key },
-        { $set: { key, value: String(incoming[key]).trim(), updated_by: req.user._id } },
+        { $set: { key, value: def.default_value, updated_by: req.user._id } },
         { upsert: true }
       );
     }
@@ -510,16 +842,17 @@ export const updateCrmSettings = asyncHandler(async (req, res) => {
     userId: req.user._id,
     userName: `${req.user.first_name} ${req.user.last_name}`,
     userRole: req.user.role,
-    action: 'UPDATE_SETTINGS',
+    action: 'RESET_SETTINGS',
     module: 'CRM Settings',
-    newValue: incoming,
+    previousValue: previousValues,
+    newValue: { reset_keys: keysToReset },
     ipAddress: req.ip || '',
   });
 
-  const docs = await CrmSetting.find().lean();
+  const docs = await CrmSetting.find({ key: { $in: keysToReset } }).lean();
   const settings = {};
   for (const d of docs) settings[d.key] = d.value;
-  return sendSuccess(res, { settings });
+  return sendSuccess(res, { settings, reset: keysToReset });
 });
 
 // ======================== LEAD SCORING RULES ========================
@@ -698,4 +1031,161 @@ export const triggerScoringRecalculation = asyncHandler(async (req, res) => {
     ...recalc,
     summary: await getScoringSummary(),
   });
+});
+
+// ======================== LEAD SCORING IMPORT/EXPORT/BULK ========================
+
+export const exportScoringRules = asyncHandler(async (_req, res) => {
+  const docs = await LeadScoringRule.find()
+    .sort({ is_active: -1, points: -1, created_at: 1 })
+    .populate('created_by', 'first_name last_name')
+    .lean();
+
+  const exportData = {
+    version: 1,
+    exported_at: new Date().toISOString(),
+    rules: docs.map((r) => ({
+      name: r.name,
+      category: r.category,
+      field: r.field,
+      operator: r.operator,
+      value: r.value,
+      points: r.points,
+      is_active: r.is_active,
+      description: r.description,
+      // Don't export created_by, created_at, updated_at, _id
+    })),
+  };
+  res.setHeader('Content-Type', 'application/json');
+  res.setHeader('Content-Disposition', `attachment; filename="scoring-rules-${new Date().toISOString().slice(0, 10)}.json"`);
+  return res.send(JSON.stringify(exportData, null, 2));
+});
+
+export const importScoringRules = asyncHandler(async (req, res) => {
+  const importData = req.body;
+  if (!importData?.rules || !Array.isArray(importData.rules)) {
+    throw new AppError('Invalid import file format. Expected { rules: [...] }', 400);
+  }
+
+  const results = { imported: 0, skipped: 0, errors: [] };
+  for (const rule of importData.rules) {
+    if (!rule.name || !rule.field || !rule.operator || rule.points === undefined) {
+      results.skipped += 1;
+      results.errors.push(`Invalid rule data: missing required fields`);
+      continue;
+    }
+    if (!['is_empty', 'is_not_empty'].includes(rule.operator) && !rule.value) {
+      results.skipped += 1;
+      results.errors.push(`Rule "${rule.name}": target value required for operator`);
+      continue;
+    }
+
+    try {
+      await LeadScoringRule.create({
+        ...rule,
+        created_by: req.user._id,
+      });
+      results.imported += 1;
+    } catch (err) {
+      results.errors.push(`${rule.name}: ${err.message}`);
+    }
+  }
+
+  if (results.imported > 0) {
+    const recalc = await recalculateAllLeads();
+    await writeAuditLog({
+      userId: req.user._id,
+      userName: `${req.user.first_name} ${req.user.last_name}`,
+      userRole: req.user.role,
+      action: 'IMPORT_SCORING_RULES',
+      module: 'Lead Scoring',
+      newValue: { imported: results.imported, errors: results.errors.length, updatedCount: recalc.updatedCount },
+      ipAddress: req.ip || '',
+    });
+  }
+
+  return sendSuccess(res, results);
+});
+
+export const bulkUpdateScoringRules = asyncHandler(async (req, res) => {
+  const { ruleIds, updates } = req.body; // ruleIds: string[], updates: { is_active?: boolean }
+  if (!ruleIds || !Array.isArray(ruleIds) || ruleIds.length === 0) {
+    throw new AppError('ruleIds array is required.', 400);
+  }
+  if (!updates || typeof updates !== 'object') {
+    throw new AppError('updates object is required.', 400);
+  }
+
+  const allowedUpdates = ['is_active'];
+  const updateFields = {};
+  for (const key of allowedUpdates) {
+    if (updates[key] !== undefined) updateFields[key] = updates[key];
+  }
+  if (Object.keys(updateFields).length === 0) {
+    throw new AppError('No valid update fields provided. Allowed: is_active', 400);
+  }
+
+  const rules = await LeadScoringRule.find({ _id: { $in: ruleIds } });
+  const previousValues = {};
+  for (const rule of rules) {
+    previousValues[String(rule._id)] = { name: rule.name, ...updateFields };
+    Object.assign(rule, updateFields);
+    await rule.save();
+  }
+
+  const recalc = await recalculateAllLeads();
+
+  await writeAuditLog({
+    userId: req.user._id,
+    userName: `${req.user.first_name} ${req.user.last_name}`,
+    userRole: req.user.role,
+    action: 'BULK_UPDATE_SCORING_RULES',
+    module: 'Lead Scoring',
+    previousValue: previousValues,
+    newValue: { updated_count: rules.length, updates: updateFields, updatedCount: recalc.updatedCount },
+    ipAddress: req.ip || '',
+  });
+
+  return sendSuccess(res, {
+    updated: rules.length,
+    summary: await getScoringSummary(),
+    updatedCount: recalc.updatedCount,
+  });
+});
+
+export const duplicateScoringRule = asyncHandler(async (req, res) => {
+  const existing = await LeadScoringRule.findById(req.params.id);
+  if (!existing) throw new AppError('Scoring rule not found.', 404);
+
+  const duplicated = await LeadScoringRule.create({
+    name: `${existing.name} (Copy)`,
+    category: existing.category,
+    field: existing.field,
+    operator: existing.operator,
+    value: existing.value,
+    points: existing.points,
+    is_active: false, // Start as inactive
+    description: existing.description,
+    created_by: req.user._id,
+  });
+
+  const recalc = await recalculateAllLeads();
+
+  await writeAuditLog({
+    userId: req.user._id,
+    userName: `${req.user.first_name} ${req.user.last_name}`,
+    userRole: req.user.role,
+    action: 'DUPLICATE_SCORING_RULE',
+    module: 'Lead Scoring',
+    recordId: duplicated._id,
+    previousValue: { source_rule_id: String(existing._id) },
+    newValue: { name: duplicated.name },
+    ipAddress: req.ip || '',
+  });
+
+  return sendSuccess(res, {
+    rule: duplicated.toJSON(),
+    summary: await getScoringSummary(),
+    updatedCount: recalc.updatedCount,
+  }, { statusCode: 201 });
 });

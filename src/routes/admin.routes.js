@@ -1,14 +1,21 @@
 import { Router } from 'express';
 import {
+  bulkUpdateScoringRules,
   createAdminUser,
   createInvitation,
   createScoringRule,
   deleteScoringRule,
+  duplicateScoringRule,
+  exportCrmSettings,
+  exportScoringRules,
   getCrmSettings,
   getRolesMatrix,
+  importCrmSettings,
+  importScoringRules,
   listAdminUsers,
   listAuditLogs,
   listScoringRules,
+  resetCrmSettings,
   resendWelcomeEmail,
   triggerScoringRecalculation,
   updateAdminUser,
@@ -49,6 +56,9 @@ adminRouter.get('/audit-logs', requirePermission('audit:read'), listAuditLogs);
 // CRM Settings
 adminRouter.get('/settings', requirePermission('settings:manage'), getCrmSettings);
 adminRouter.patch('/settings', requirePermission('settings:manage'), updateCrmSettings);
+adminRouter.get('/settings/export', requirePermission('settings:manage'), exportCrmSettings);
+adminRouter.post('/settings/import', requirePermission('settings:manage'), importCrmSettings);
+adminRouter.post('/settings/reset', requirePermission('settings:manage'), resetCrmSettings);
 
 // Automated Lead Scoring Rules
 adminRouter.get('/scoring-rules', requirePermission('settings:manage'), listScoringRules);
@@ -57,3 +67,9 @@ adminRouter.patch('/scoring-rules/:id', requirePermission('settings:manage'), va
 adminRouter.delete('/scoring-rules/:id', requirePermission('settings:manage'), deleteScoringRule);
 adminRouter.patch('/scoring-config', requirePermission('settings:manage'), validateRequest(scoringConfigSchema), updateScoringConfig);
 adminRouter.post('/scoring-rules/recalculate', requirePermission('settings:manage'), triggerScoringRecalculation);
+
+// Lead Scoring Import/Export/Bulk
+adminRouter.get('/scoring-rules/export', requirePermission('settings:manage'), exportScoringRules);
+adminRouter.post('/scoring-rules/import', requirePermission('settings:manage'), importScoringRules);
+adminRouter.patch('/scoring-rules/bulk', requirePermission('settings:manage'), bulkUpdateScoringRules);
+adminRouter.post('/scoring-rules/:id/duplicate', requirePermission('settings:manage'), duplicateScoringRule);
